@@ -61,7 +61,9 @@ app.action(
 )(run_query)
 
 app.action(
-    description="Prevent a Snowflake user from starting new sessions. Existing sessions are not terminated",
+    description=(
+        "Disable a Snowflake user, block new logins and SQL statements, and cancel running and scheduled statements."
+    ),
     action_type="investigate",
     read_only=False,
     output_class=StatementResult,

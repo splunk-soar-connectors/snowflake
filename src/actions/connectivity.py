@@ -11,7 +11,6 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from soar_sdk.abstract import SOARClient
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.logging import getLogger
 
@@ -28,7 +27,7 @@ from ..consts import (
 logger = getLogger()
 
 
-def test_connectivity(soar: SOARClient, asset: Asset) -> None:
+def test_connectivity(asset: Asset) -> None:
     logger.progress(TEST_CONNECTIVITY_PROGRESS_MSG)
     try:
         with open_cursor(asset) as cursor:
@@ -36,4 +35,4 @@ def test_connectivity(soar: SOARClient, asset: Asset) -> None:
     except ActionFailure as error:
         logger.progress(str(error))
         raise SnowflakeActionFailure(TEST_CONNECTIVITY_ERROR_MSG) from error
-    soar.set_message(TEST_CONNECTIVITY_SUCCESS_MSG)
+    logger.progress(TEST_CONNECTIVITY_SUCCESS_MSG)

@@ -27,7 +27,7 @@ class SnowflakeManifestTest(unittest.TestCase):
     def test_disable_user_documents_session_scope(self):
         action = self.actions["disable_user"]
 
-        assert "Existing sessions are not terminated" in action["description"]
+        assert "cancel running and scheduled statements" in action["description"]
         output_paths = {output["data_path"] for output in action["output"]}
         assert "action_result.summary.new_login_status" in output_paths
         assert "action_result.summary.existing_sessions" in output_paths

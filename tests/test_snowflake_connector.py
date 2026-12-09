@@ -79,6 +79,13 @@ class SnowflakeConnectorTest(unittest.TestCase):
         self.cursor.close.assert_called_once()
         self.connection.close.assert_called_once()
 
+    def test_blank_query_fails_before_connecting(self):
+        result = self.run_action("run_query", query=" \t\n")
+        assert not result.get_status()
+        assert "Provide a non-empty SQL query" in result.get_message()
+        assert result.get_data() == []
+        self.connect.assert_not_called()
+
     def test_query_with_no_result_columns_has_empty_output(self):
         self.cursor.description = None
         self.cursor.rowcount = -1
@@ -89,8 +96,9 @@ class SnowflakeConnectorTest(unittest.TestCase):
         self.cursor.fetchmany.assert_not_called()
 
     def test_connection_and_failed_query_close_resources(self):
-        check_connectivity(self.soar, self.asset)
-        self.soar.set_message.assert_called_once_with("Test connectivity passed")
+        with patch("src.actions.connectivity.logger.progress") as progress:
+            check_connectivity(self.asset)
+        progress.assert_any_call("Test connectivity passed")
         self.cursor.execute.side_effect = RuntimeError("test failure")
         result = self.run_action("run_query", query="select 1")
         assert not result.get_status()

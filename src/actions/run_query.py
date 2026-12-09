@@ -17,7 +17,13 @@ from soar_sdk.action_results import ActionOutput, OutputFieldSpecification
 from soar_sdk.params import Param, Params
 
 from ..asset import Asset
-from ..connection import action_result, fetch_rows, normalize_row, open_cursor
+from ..connection import (
+    SnowflakeActionFailure,
+    action_result,
+    fetch_rows,
+    normalize_row,
+    open_cursor,
+)
 from ..consts import SQL_QUERY_ERROR_MSG
 
 
@@ -66,6 +72,10 @@ def unique_column_names(description) -> list[str]:
 
 def run_query(params: RunQueryParams, asset: Asset):
     with action_result(params) as result:
+        if not params.query.strip():
+            raise SnowflakeActionFailure(
+                "SQL query failed: Provide a non-empty SQL query"
+            )
         with open_cursor(
             asset,
             error_prefix=SQL_QUERY_ERROR_MSG,

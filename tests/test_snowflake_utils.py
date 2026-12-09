@@ -38,14 +38,16 @@ class SnowflakeUtilsTest(unittest.TestCase):
 
     def test_format_ip_list_validates_and_quotes_ip_addresses_and_networks(self):
         assert (
-            format_ip_list("192.0.2.1, 2001:db8::/32", "allowed_ip_list")
-            == "'192.0.2.1','2001:db8::/32'"
+            format_ip_list("192.0.2.1, 198.51.100.0/24", "allowed_ip_list")
+            == "'192.0.2.1','198.51.100.0/24'"
         )
 
     def test_format_ip_list_rejects_invalid_values(self):
         for ip_list in (
             "192.0.2.1,",
             "192.0.2.999",
+            "2001:db8::/32",
+            "fe80::1%eth0",
             "192.0.2.1'); drop table users;--",
         ):
             with (

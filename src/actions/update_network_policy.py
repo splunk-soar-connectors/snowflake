@@ -29,13 +29,13 @@ class UpdateNetworkPolicyParams(Params):
     )
     role: str | None = Param(description="Role to use to execute action")
     allowed_ip_list: str | None = Param(
-        description="Comma-separated list of IPs to replace the current allow list. Omit to leave unchanged or provide an empty list to clear it."
+        description="Comma-separated IPv4 addresses or CIDR blocks to replace the current allow list. Omit to leave unchanged."
     )
     blocked_ip_list: str | None = Param(
-        description="Comma-separated list of IPs to replace the current block list. Omit to leave unchanged or provide an empty list to clear it."
+        description="Comma-separated IPv4 addresses or CIDR blocks to replace the current block list. Omit to leave unchanged."
     )
     comment: str | None = Param(
-        description="Replace the current network policy comment. Omit to leave unchanged or provide an empty value to clear it."
+        description="Replace the current network policy comment. Omit to leave unchanged."
     )
 
 

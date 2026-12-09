@@ -40,9 +40,11 @@ def format_ip_list(value, parameter_name):
                 f"Invalid {parameter_name}: empty list entries are not allowed"
             )
         try:
-            ipaddress.ip_network(ip_value, strict=False)
+            ipaddress.IPv4Network(ip_value, strict=False)
         except ValueError as error:
-            raise ValueError(f"Invalid {parameter_name} entry: {ip_value}") from error
+            raise ValueError(
+                f"Invalid {parameter_name} entry: expected an IPv4 address or CIDR block"
+            ) from error
         formatted_ips.append(f"'{ip_value}'")
 
     return ",".join(formatted_ips)

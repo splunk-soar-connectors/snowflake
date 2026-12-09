@@ -40,7 +40,7 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 [test connectivity](#action-test-connectivity) - test connectivity <br>
 [run query](#action-run-query) - Perform a SQL query <br>
-[disable user](#action-disable-user) - Prevent a Snowflake user from starting new sessions. Existing sessions are not terminated <br>
+[disable user](#action-disable-user) - Disable a Snowflake user, block new logins and SQL statements, and cancel running and scheduled statements. <br>
 [show network policies](#action-show-network-policies) - List available network policies <br>
 [describe network policy](#action-describe-network-policy) - List the details of a network policy <br>
 [update network policy](#action-update-network-policy) - Update an existing network policy <br>
@@ -103,7 +103,7 @@ summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'disable user'
 
-Prevent a Snowflake user from starting new sessions. Existing sessions are not terminated
+Disable a Snowflake user, block new logins and SQL statements, and cancel running and scheduled statements.
 
 Type: **investigate** <br>
 Read only: **False**
@@ -198,9 +198,9 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
 **policy_name** | required | Name of network policy to update | string | `snowflake policy name` |
 **role** | optional | Role to use to execute action | string | |
-**allowed_ip_list** | optional | Comma-separated list of IPs to replace the current allow list. Omit to leave unchanged or provide an empty list to clear it. | string | |
-**blocked_ip_list** | optional | Comma-separated list of IPs to replace the current block list. Omit to leave unchanged or provide an empty list to clear it. | string | |
-**comment** | optional | Replace the current network policy comment. Omit to leave unchanged or provide an empty value to clear it. | string | |
+**allowed_ip_list** | optional | Comma-separated IPv4 addresses or CIDR blocks to replace the current allow list. Omit to leave unchanged. | string | |
+**blocked_ip_list** | optional | Comma-separated IPv4 addresses or CIDR blocks to replace the current block list. Omit to leave unchanged. | string | |
+**comment** | optional | Replace the current network policy comment. Omit to leave unchanged. | string | |
 
 #### Action Output
 

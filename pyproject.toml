@@ -10,7 +10,7 @@ dependencies = [
     "asn1crypto",
     "oscrypto",
     "snowflake-connector-python==4.7.3",
-    "splunk-soar-sdk==7.3.0",
+    "splunk-soar-sdk==10.0.0",
 ]
 
 [tool.soar.app]
