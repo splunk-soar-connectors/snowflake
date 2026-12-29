@@ -15,7 +15,6 @@
 
 from pkgutil import extend_path
 
-
 # The app archive can have the same package name as the Snowflake driver.
 if __name__ == "snowflake":
     __path__ = extend_path(__path__, __name__)

@@ -15,7 +15,6 @@ import sys
 import types
 import unittest
 
-
 snowflake_package = types.ModuleType("snowflake")
 snowflake_package.__path__ = []
 snowflake_connector = types.ModuleType("snowflake.connector")
