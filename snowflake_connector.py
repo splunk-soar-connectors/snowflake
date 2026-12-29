@@ -139,7 +139,9 @@ class SnowflakeConnector(BaseConnector):
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
-            return action_result.set_status(phantom.APP_ERROR, f"{SQL_QUERY_ERROR_MSG}: {error_msg}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{SQL_QUERY_ERROR_MSG}: {error_msg}"
+            )
         finally:
             if self._connection:
                 cursor.close()
@@ -175,7 +177,9 @@ class SnowflakeConnector(BaseConnector):
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
-            return action_result.set_status(phantom.APP_ERROR, f"{DISABLE_USER_ERROR_MSG}: {error_msg}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{DISABLE_USER_ERROR_MSG}: {error_msg}"
+            )
         finally:
             if self._connection:
                 cursor.close()
@@ -185,7 +189,9 @@ class SnowflakeConnector(BaseConnector):
         summary["new_login_status"] = "disabled"
         summary["existing_sessions"] = "not terminated"
 
-        return action_result.set_status(phantom.APP_SUCCESS, DISABLE_USER_SUCCESS_MSG.format(username=username))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, DISABLE_USER_SUCCESS_MSG.format(username=username)
+        )
 
     def _handle_show_network_policies(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -273,7 +279,11 @@ class SnowflakeConnector(BaseConnector):
         role = param.get("role")
 
         try:
-            policy_updates = {key: param[key] for key in ("allowed_ip_list", "blocked_ip_list", "comment") if key in param}
+            policy_updates = {
+                key: param[key]
+                for key in ("allowed_ip_list", "blocked_ip_list", "comment")
+                if key in param
+            }
             set_clause = build_network_policy_set_clause(**policy_updates)
         except ValueError as e:
             return action_result.set_status(phantom.APP_ERROR, str(e))
@@ -281,7 +291,9 @@ class SnowflakeConnector(BaseConnector):
         try:
             self._connection = self._handle_create_connection(database=database, role=role)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
-            cursor.execute(UPDATE_NETWORK_POLICY_SQL.format(policy_name=policy_name, set_clause=set_clause))
+            cursor.execute(
+                UPDATE_NETWORK_POLICY_SQL.format(policy_name=policy_name, set_clause=set_clause)
+            )
             row = cursor.fetchone()
             action_result.add_data(row)
         except Exception as e:
@@ -293,7 +305,9 @@ class SnowflakeConnector(BaseConnector):
                 cursor.close()
                 self._connection.close()
 
-        return action_result.set_status(phantom.APP_SUCCESS, UPDATE_NETWORK_POLICY_SUCCESS_MSG.format(policy_name=policy_name))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, UPDATE_NETWORK_POLICY_SUCCESS_MSG.format(policy_name=policy_name)
+        )
 
     def _handle_remove_grants(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -311,7 +325,9 @@ class SnowflakeConnector(BaseConnector):
         try:
             self._connection = self._handle_create_connection(role=role, database=database)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
-            cursor.execute(REMOVE_GRANTS_SQL.format(username=username, role_to_remove=role_to_remove))
+            cursor.execute(
+                REMOVE_GRANTS_SQL.format(username=username, role_to_remove=role_to_remove)
+            )
             row = cursor.fetchone()
             action_result.add_data(row)
 
@@ -325,11 +341,19 @@ class SnowflakeConnector(BaseConnector):
                 cursor.close()
                 self._connection.close()
 
-        return action_result.set_status(phantom.APP_SUCCESS, REMOVE_GRANTS_SUCCESS_MSG.format(role=role_to_remove))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, REMOVE_GRANTS_SUCCESS_MSG.format(role=role_to_remove)
+        )
 
     def _handle_create_connection(self, role=None, warehouse=None, database=None, schema=None):
         ctx = snowflake.connector.connect(
-            user=self._username, password=self._password, account=self._account, role=role, warehouse=warehouse, database=database, schema=schema
+            user=self._username,
+            password=self._password,
+            account=self._account,
+            role=role,
+            warehouse=warehouse,
+            database=database,
+            schema=schema,
         )
         return ctx
 

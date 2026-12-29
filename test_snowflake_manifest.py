@@ -32,14 +32,19 @@ class SnowflakeManifestTest(unittest.TestCase):
             stage = Path(directory)
             app_root = stage / "bundle"
             app_root.mkdir()
-            (app_root / "snowflake").symlink_to(Path(__file__).resolve().parent, target_is_directory=True)
+            (app_root / "snowflake").symlink_to(
+                Path(__file__).resolve().parent, target_is_directory=True
+            )
             site_packages = stage / "site-packages"
             driver_namespace = site_packages / "snowflake"
             driver_namespace.mkdir(parents=True)
             driver_module = driver_namespace / "connector.py"
             driver_module.touch()
 
-            with patch.dict(sys.modules), patch.object(sys, "path", [str(app_root), str(site_packages), *sys.path]):
+            with (
+                patch.dict(sys.modules),
+                patch.object(sys, "path", [str(app_root), str(site_packages), *sys.path]),
+            ):
                 sys.modules.pop("snowflake", None)
                 sys.modules.pop("snowflake.connector", None)
                 driver = importlib.import_module("snowflake.connector")
@@ -47,7 +52,9 @@ class SnowflakeManifestTest(unittest.TestCase):
             self.assertEqual(Path(driver.__file__), driver_module)
 
     def test_disable_user_documents_session_scope(self):
-        action = next(action for action in self.manifest["actions"] if action["identifier"] == "disable_user")
+        action = next(
+            action for action in self.manifest["actions"] if action["identifier"] == "disable_user"
+        )
 
         self.assertIn("Existing sessions are not terminated", action["description"])
         output_paths = {output["data_path"] for output in action["output"]}
@@ -55,11 +62,17 @@ class SnowflakeManifestTest(unittest.TestCase):
         self.assertIn("action_result.summary.existing_sessions", output_paths)
 
     def test_update_network_policy_documents_omitted_fields(self):
-        action = next(action for action in self.manifest["actions"] if action["identifier"] == "update_network_policy")
+        action = next(
+            action
+            for action in self.manifest["actions"]
+            if action["identifier"] == "update_network_policy"
+        )
 
         for parameter_name in ("allowed_ip_list", "blocked_ip_list", "comment"):
             with self.subTest(parameter_name=parameter_name):
-                self.assertIn("Omit to leave unchanged", action["parameters"][parameter_name]["description"])
+                self.assertIn(
+                    "Omit to leave unchanged", action["parameters"][parameter_name]["description"]
+                )
 
 
 if __name__ == "__main__":

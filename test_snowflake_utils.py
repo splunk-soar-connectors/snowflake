@@ -15,7 +15,12 @@
 
 import unittest
 
-from snowflake_utils import build_network_policy_set_clause, escape_sql_string, format_ip_list, validate_identifier
+from snowflake_utils import (
+    build_network_policy_set_clause,
+    escape_sql_string,
+    format_ip_list,
+    validate_identifier,
+)
 
 
 class SnowflakeUtilsTest(unittest.TestCase):
@@ -26,15 +31,24 @@ class SnowflakeUtilsTest(unittest.TestCase):
 
     def test_validate_identifier_rejects_unsafe_values(self):
         for identifier in ("", "1user", "user name", 'user";drop table users;--'):
-            with self.subTest(identifier=identifier), self.assertRaisesRegex(ValueError, "Invalid identifier"):
+            with (
+                self.subTest(identifier=identifier),
+                self.assertRaisesRegex(ValueError, "Invalid identifier"),
+            ):
                 validate_identifier(identifier, "identifier")
 
     def test_format_ip_list_validates_and_quotes_ip_addresses_and_networks(self):
-        self.assertEqual(format_ip_list("192.0.2.1, 2001:db8::/32", "allowed_ip_list"), "'192.0.2.1','2001:db8::/32'")
+        self.assertEqual(
+            format_ip_list("192.0.2.1, 2001:db8::/32", "allowed_ip_list"),
+            "'192.0.2.1','2001:db8::/32'",
+        )
 
     def test_format_ip_list_rejects_invalid_values(self):
         for ip_list in ("192.0.2.1,", "192.0.2.999", "192.0.2.1'); drop table users;--"):
-            with self.subTest(ip_list=ip_list), self.assertRaisesRegex(ValueError, "Invalid allowed_ip_list"):
+            with (
+                self.subTest(ip_list=ip_list),
+                self.assertRaisesRegex(ValueError, "Invalid allowed_ip_list"),
+            ):
                 format_ip_list(ip_list, "allowed_ip_list")
 
     def test_escape_sql_string_doubles_single_quotes(self):
