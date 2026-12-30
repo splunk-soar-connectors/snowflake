@@ -17,7 +17,7 @@
 # Import order matters here - if isort is allowed to put the Snowflake connector
 # import later in the file, the connector crashes at runtime.
 import snowflake.connector  # isort: skip
-from snowflake_consts import *  # isort: skip
+import snowflake_consts as consts  # isort: skip
 from snowflake_utils import build_network_policy_set_clause, validate_identifier  # isort: skip
 
 import datetime
@@ -48,8 +48,8 @@ class SnowflakeConnector(BaseConnector):
         self._password = None
 
     def _get_error_msg_from_exception(self, e):
-        error_code = SNOWFLAKE_ERROR_CODE_UNAVAILABLE
-        error_msg = SNOWFLAKE_ERROR_MSG_UNAVAILABLE
+        error_code = consts.SNOWFLAKE_ERROR_CODE_UNAVAILABLE
+        error_msg = consts.SNOWFLAKE_ERROR_MSG_UNAVAILABLE
 
         self.error_print(traceback.format_exc())
 
@@ -95,7 +95,7 @@ class SnowflakeConnector(BaseConnector):
         return column_names
 
     def _handle_test_connectivity(self, param):
-        self.save_progress(TEST_CONNECTIVITY_PROGRESS_MSG)
+        self.save_progress(consts.TEST_CONNECTIVITY_PROGRESS_MSG)
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
@@ -103,13 +103,13 @@ class SnowflakeConnector(BaseConnector):
             self._connection = self._handle_create_connection()
             cursor = self._connection.cursor()
 
-            cursor.execute(SNOWFLAKE_VERSION_QUERY)
+            cursor.execute(consts.SNOWFLAKE_VERSION_QUERY)
             if cursor:
-                self.save_progress(TEST_CONNECTIVITY_SUCCESS_MSG)
+                self.save_progress(consts.TEST_CONNECTIVITY_SUCCESS_MSG)
                 return action_result.set_status(phantom.APP_SUCCESS)
         except Exception as e:
             self.save_progress(self._get_error_msg_from_exception(e))
-            return action_result.set_status(phantom.APP_ERROR, TEST_CONNECTIVITY_ERROR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.TEST_CONNECTIVITY_ERROR_MSG)
 
     def _handle_run_query(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -127,20 +127,20 @@ class SnowflakeConnector(BaseConnector):
             cursor = self._connection.cursor()
             cursor.execute(query)
             column_names = self._get_unique_column_names(cursor.description)
-            returned_rows = cursor.fetchmany(DEFAULT_NUM_ROWS_TO_FETCH)
+            returned_rows = cursor.fetchmany(consts.DEFAULT_NUM_ROWS_TO_FETCH)
 
             for row in returned_rows:
                 action_result.add_data(self._cleanup_row_values(dict(zip(column_names, row))))
 
             while len(returned_rows) > 0:
-                returned_rows = cursor.fetchmany(DEFAULT_NUM_ROWS_TO_FETCH)
+                returned_rows = cursor.fetchmany(consts.DEFAULT_NUM_ROWS_TO_FETCH)
                 for row in returned_rows:
                     action_result.add_data(self._cleanup_row_values(dict(zip(column_names, row))))
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
             return action_result.set_status(
-                phantom.APP_ERROR, f"{SQL_QUERY_ERROR_MSG}: {error_msg}"
+                phantom.APP_ERROR, f"{consts.SQL_QUERY_ERROR_MSG}: {error_msg}"
             )
         finally:
             if self._connection:
@@ -150,9 +150,9 @@ class SnowflakeConnector(BaseConnector):
         summary = action_result.update_summary({})
 
         if cursor.rowcount > 0:
-            summary[SNOWFLAKE_TOTAL_ROWS_JSON] = cursor.rowcount
+            summary[consts.SNOWFLAKE_TOTAL_ROWS_JSON] = cursor.rowcount
         else:
-            summary[SNOWFLAKE_TOTAL_ROWS_JSON] = 0
+            summary[consts.SNOWFLAKE_TOTAL_ROWS_JSON] = 0
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -161,7 +161,7 @@ class SnowflakeConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        database = SNOWFLAKE_DATABASE
+        database = consts.SNOWFLAKE_DATABASE
         try:
             username = validate_identifier(param["username"], "username")
         except ValueError as e:
@@ -171,14 +171,14 @@ class SnowflakeConnector(BaseConnector):
         try:
             self._connection = self._handle_create_connection(database=database, role=role)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
-            cursor.execute(DISABLE_SNOWFLAKE_USER_SQL.format(username=username))
+            cursor.execute(consts.DISABLE_SNOWFLAKE_USER_SQL.format(username=username))
             row = cursor.fetchone()
             action_result.add_data(row)
         except Exception as e:
             error_msg = self._get_error_msg_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
             return action_result.set_status(
-                phantom.APP_ERROR, f"{DISABLE_USER_ERROR_MSG}: {error_msg}"
+                phantom.APP_ERROR, f"{consts.DISABLE_USER_ERROR_MSG}: {error_msg}"
             )
         finally:
             if self._connection:
@@ -190,7 +190,7 @@ class SnowflakeConnector(BaseConnector):
         summary["existing_sessions"] = "not terminated"
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, DISABLE_USER_SUCCESS_MSG.format(username=username)
+            phantom.APP_SUCCESS, consts.DISABLE_USER_SUCCESS_MSG.format(username=username)
         )
 
     def _handle_show_network_policies(self, param):
@@ -198,20 +198,20 @@ class SnowflakeConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        database = SNOWFLAKE_DATABASE
+        database = consts.SNOWFLAKE_DATABASE
         role = param.get("role")
 
         try:
             self._connection = self._handle_create_connection(database=database, role=role)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
-            cursor.execute(SHOW_NETWORK_POLICIES_SQL)
-            returned_rows = cursor.fetchmany(DEFAULT_NUM_ROWS_TO_FETCH)
+            cursor.execute(consts.SHOW_NETWORK_POLICIES_SQL)
+            returned_rows = cursor.fetchmany(consts.DEFAULT_NUM_ROWS_TO_FETCH)
             for row in returned_rows:
                 action_result.add_data(self._cleanup_row_values(row))
             self.debug_print(f"returned_rows: {returned_rows}")
 
             while len(returned_rows) > 0:
-                returned_rows = cursor.fetchmany(DEFAULT_NUM_ROWS_TO_FETCH)
+                returned_rows = cursor.fetchmany(consts.DEFAULT_NUM_ROWS_TO_FETCH)
                 for row in returned_rows:
                     action_result.add_data(self._cleanup_row_values(row))
 
@@ -234,7 +234,7 @@ class SnowflakeConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        database = SNOWFLAKE_DATABASE
+        database = consts.SNOWFLAKE_DATABASE
         role = param.get("role")
 
         try:
@@ -245,14 +245,14 @@ class SnowflakeConnector(BaseConnector):
         try:
             self._connection = self._handle_create_connection(database=database, role=role)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
-            cursor.execute(DESCRIBE_NETWORK_POLICY_SQL.format(policy_name=policy_name))
-            returned_rows = cursor.fetchmany(DEFAULT_NUM_ROWS_TO_FETCH)
+            cursor.execute(consts.DESCRIBE_NETWORK_POLICY_SQL.format(policy_name=policy_name))
+            returned_rows = cursor.fetchmany(consts.DEFAULT_NUM_ROWS_TO_FETCH)
             for row in returned_rows:
                 action_result.add_data(self._cleanup_row_values(row))
             self.debug_print(f"returned_rows: {returned_rows}")
 
             while len(returned_rows) > 0:
-                returned_rows = cursor.fetchmany(DEFAULT_NUM_ROWS_TO_FETCH)
+                returned_rows = cursor.fetchmany(consts.DEFAULT_NUM_ROWS_TO_FETCH)
                 for row in returned_rows:
                     action_result.add_data(self._cleanup_row_values(row))
 
@@ -271,7 +271,7 @@ class SnowflakeConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        database = SNOWFLAKE_DATABASE
+        database = consts.SNOWFLAKE_DATABASE
         try:
             policy_name = validate_identifier(param["policy_name"], "policy_name")
         except ValueError as e:
@@ -292,7 +292,9 @@ class SnowflakeConnector(BaseConnector):
             self._connection = self._handle_create_connection(database=database, role=role)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
             cursor.execute(
-                UPDATE_NETWORK_POLICY_SQL.format(policy_name=policy_name, set_clause=set_clause)
+                consts.UPDATE_NETWORK_POLICY_SQL.format(
+                    policy_name=policy_name, set_clause=set_clause
+                )
             )
             row = cursor.fetchone()
             action_result.add_data(row)
@@ -306,7 +308,8 @@ class SnowflakeConnector(BaseConnector):
                 self._connection.close()
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, UPDATE_NETWORK_POLICY_SUCCESS_MSG.format(policy_name=policy_name)
+            phantom.APP_SUCCESS,
+            consts.UPDATE_NETWORK_POLICY_SUCCESS_MSG.format(policy_name=policy_name),
         )
 
     def _handle_remove_grants(self, param):
@@ -314,7 +317,7 @@ class SnowflakeConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        database = SNOWFLAKE_DATABASE
+        database = consts.SNOWFLAKE_DATABASE
         try:
             username = validate_identifier(param["username"], "username")
             role_to_remove = validate_identifier(param["role_to_remove"], "role_to_remove")
@@ -326,7 +329,7 @@ class SnowflakeConnector(BaseConnector):
             self._connection = self._handle_create_connection(role=role, database=database)
             cursor = self._connection.cursor(snowflake.connector.DictCursor)
             cursor.execute(
-                REMOVE_GRANTS_SQL.format(username=username, role_to_remove=role_to_remove)
+                consts.REMOVE_GRANTS_SQL.format(username=username, role_to_remove=role_to_remove)
             )
             row = cursor.fetchone()
             action_result.add_data(row)
@@ -342,7 +345,7 @@ class SnowflakeConnector(BaseConnector):
                 self._connection.close()
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, REMOVE_GRANTS_SUCCESS_MSG.format(role=role_to_remove)
+            phantom.APP_SUCCESS, consts.REMOVE_GRANTS_SUCCESS_MSG.format(role=role_to_remove)
         )
 
     def _handle_create_connection(self, role=None, warehouse=None, database=None, schema=None):
