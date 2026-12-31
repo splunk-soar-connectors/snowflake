@@ -53,14 +53,13 @@ class SnowflakeConnectorTest(unittest.TestCase):
         names = SnowflakeConnector._get_unique_column_names(description)
         result = dict(zip(names, ("first", "existing", "second", "third")))
 
-        self.assertEqual(
-            result,
+        assert (result) == (
             {
                 "NAME": "first",
                 "NAME__duplicate_2": "existing",
                 "NAME__duplicate_2_1": "second",
                 "NAME__duplicate_3": "third",
-            },
+            }
         )
 
 
