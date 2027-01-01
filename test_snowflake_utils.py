@@ -27,7 +27,7 @@ class SnowflakeUtilsTest(unittest.TestCase):
     def test_validate_identifier_accepts_unquoted_snowflake_identifiers(self):
         for identifier in ("USER_1", "policy$name", "_ROLE"):
             with self.subTest(identifier=identifier):
-                self.assertEqual(validate_identifier(identifier, "identifier"), identifier)
+                assert validate_identifier(identifier, "identifier") == identifier  # noqa: S101
 
     def test_validate_identifier_rejects_unsafe_values(self):
         for identifier in ("", "1user", "user name", 'user";drop table users;--'):
@@ -38,9 +38,9 @@ class SnowflakeUtilsTest(unittest.TestCase):
                 validate_identifier(identifier, "identifier")
 
     def test_format_ip_list_validates_and_quotes_ip_addresses_and_networks(self):
-        self.assertEqual(
-            format_ip_list("192.0.2.1, 2001:db8::/32", "allowed_ip_list"),
-            "'192.0.2.1','2001:db8::/32'",
+        assert (  # noqa: S101
+            format_ip_list("192.0.2.1, 2001:db8::/32", "allowed_ip_list")
+            == "'192.0.2.1','2001:db8::/32'"
         )
 
     def test_format_ip_list_rejects_invalid_values(self):
@@ -52,18 +52,18 @@ class SnowflakeUtilsTest(unittest.TestCase):
                 format_ip_list(ip_list, "allowed_ip_list")
 
     def test_escape_sql_string_doubles_single_quotes(self):
-        self.assertEqual(escape_sql_string("it's restricted"), "it''s restricted")
+        assert escape_sql_string("it's restricted") == "it''s restricted"  # noqa: S101
 
     def test_network_policy_clause_preserves_omitted_fields(self):
-        self.assertEqual(build_network_policy_set_clause(comment="updated"), "comment='updated'")
+        assert build_network_policy_set_clause(comment="updated") == "comment='updated'"  # noqa: S101
 
     def test_network_policy_clause_clears_explicit_empty_list(self):
-        self.assertEqual(build_network_policy_set_clause(allowed_ip_list=""), "allowed_ip_list=()")
+        assert build_network_policy_set_clause(allowed_ip_list="") == "allowed_ip_list=()"  # noqa: S101
 
     def test_network_policy_clause_updates_only_supplied_fields(self):
-        self.assertEqual(
-            build_network_policy_set_clause(blocked_ip_list="192.0.2.0/24", comment="it's blocked"),
-            "blocked_ip_list=('192.0.2.0/24') comment='it''s blocked'",
+        assert (  # noqa: S101
+            build_network_policy_set_clause(blocked_ip_list="192.0.2.0/24", comment="it's blocked")
+            == "blocked_ip_list=('192.0.2.0/24') comment='it''s blocked'"
         )
 
     def test_network_policy_clause_requires_an_update(self):

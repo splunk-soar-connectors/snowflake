@@ -49,17 +49,17 @@ class SnowflakeManifestTest(unittest.TestCase):
                 sys.modules.pop("snowflake.connector", None)
                 driver = importlib.import_module("snowflake.connector")
 
-            self.assertEqual(Path(driver.__file__), driver_module)
+            assert Path(driver.__file__) == driver_module  # noqa: S101
 
     def test_disable_user_documents_session_scope(self):
         action = next(
             action for action in self.manifest["actions"] if action["identifier"] == "disable_user"
         )
 
-        self.assertIn("Existing sessions are not terminated", action["description"])
+        assert "Existing sessions are not terminated" in action["description"]  # noqa: S101
         output_paths = {output["data_path"] for output in action["output"]}
-        self.assertIn("action_result.summary.new_login_status", output_paths)
-        self.assertIn("action_result.summary.existing_sessions", output_paths)
+        assert "action_result.summary.new_login_status" in output_paths  # noqa: S101
+        assert "action_result.summary.existing_sessions" in output_paths  # noqa: S101
 
     def test_update_network_policy_documents_omitted_fields(self):
         action = next(
@@ -70,8 +70,8 @@ class SnowflakeManifestTest(unittest.TestCase):
 
         for parameter_name in ("allowed_ip_list", "blocked_ip_list", "comment"):
             with self.subTest(parameter_name=parameter_name):
-                self.assertIn(
-                    "Omit to leave unchanged", action["parameters"][parameter_name]["description"]
+                assert (  # noqa: S101
+                    "Omit to leave unchanged" in action["parameters"][parameter_name]["description"]
                 )
 
 
