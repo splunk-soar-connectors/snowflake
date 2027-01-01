@@ -1,4 +1,4 @@
-# File: snowflake_utils.py
+# This source file is snowflake_utils.py.
 #
 # Copyright (c) 2026 Splunk Inc.
 #

@@ -1,4 +1,4 @@
-# File: snowflake_consts.py
+# This source file is snowflake_consts.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

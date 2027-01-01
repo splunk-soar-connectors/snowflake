@@ -1,4 +1,4 @@
-# File: snowflake_view.py
+# This source file is snowflake_view.py.
 #
 #
 # Copyright (c) 2023-2026 Splunk Inc.

@@ -1,4 +1,4 @@
-# File: snowflake_connector.py
+# This source file is snowflake_connector.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #
